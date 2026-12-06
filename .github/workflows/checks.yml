@@ -18,7 +18,7 @@ jobs:
       matrix:
         # The package declares requires-python >=3.12, so every version it
         # claims gets checked rather than only the one pinned for development.
-        python: ["3.12", "3.13", "3.14"]
+        python: ["3.12", "3.13", "3.14", "3.15"]
         # Windows is listed because the capture listener behaves differently
         # there: address reuse lets a second socket take a busy port.
         os: [ubuntu-latest, windows-latest]

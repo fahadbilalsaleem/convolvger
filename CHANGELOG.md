@@ -4,6 +4,20 @@ All notable changes to Convolvger will be documented in this file.
 
 The project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Python 3.15 is supported and checked in CI. The test suite passes on
+  CPython 3.15.2 on Linux and on Windows
+
+### Security
+
+- The development lock moves certifi to 2026.11.20, which drops the emSign
+  root certificates whose intermediate keys were compromised
+  (GHSA-6q48-6c7w-9gw2). Convolvger declares no certifi bound, so an install
+  that picks up a current certifi already has the fix
+
 ## [0.7.0] - 2026-10-15
 
 ### Added
