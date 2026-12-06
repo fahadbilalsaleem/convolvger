@@ -16,7 +16,8 @@ a value nested past a depth inside an ``Any`` field, which is where
 unmodelled content is kept, so a deeper source could be parsed and then
 not written. That depth differs by platform: with pydantic-core 2.46.5
 it was measured at 98 levels on Windows and 254 on Linux, on CPython
-3.12, 3.13 and 3.14 alike. The deepest real share measured nests 24
+3.12, 3.13 and 3.14 alike, and pydantic-core 2.50.5 measured the same
+on CPython 3.12 to 3.15. The deepest real share measured nests 24
 levels (a Gemini payload); the others nest 9 to 15. 64 leaves room for
 more than twice that and stays clear of 98, wherever in a source the
 deep value sits.
