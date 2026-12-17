@@ -13,6 +13,12 @@ LOCAL = Path(__file__).parent.parent / "fixtures" / "local" / "chatgpt"
 URL = "https://chatgpt.com/share/6aa3f5a2-00a4-83eb-8d18-3b2266aac2e6"
 
 
+@pytest.mark.parametrize("body", ["{", '{"x":' * 65 + "0" + "}" * 65])
+def test_bad_share_json_raises_parse_error(body: str) -> None:
+    with pytest.raises(ParseError, match="ChatGPT share JSON"):
+        parse(RawSource(url=URL, content=body))
+
+
 def snapshot(payload: dict[str, Any]) -> RawSource:
     """Wrap a share payload in the minimal turbo-stream HTML envelope."""
     flat = [

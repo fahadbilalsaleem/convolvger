@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 from typing import Any
 
+from convolvger.core import jsonload
 from convolvger.core.findings import Finding, finding
 from convolvger.core.models import Conversation, Message, MessageRole
 from convolvger.core.results import ParseError, ParseResult
@@ -122,10 +123,16 @@ def _message(node: dict[str, Any], findings: list[Finding]) -> Message | None:
 
 def parse(source: RawSource) -> ParseResult:
     """Convert a fetched ChatGPT share snapshot into a Conversation."""
-    decoded = decode_html(source.content)
-    findings = list(decoded.findings)
-
-    payload = _share_payload(decoded.value, findings)
+    findings: list[Finding] = []
+    if source.content.lstrip().startswith("{"):
+        try:
+            payload = jsonload.loads(source.content)
+        except ValueError as exc:
+            raise ParseError(f"Invalid ChatGPT share JSON: {exc}") from exc
+    else:
+        decoded = decode_html(source.content)
+        findings.extend(decoded.findings)
+        payload = _share_payload(decoded.value, findings)
     nodes = payload.get("linear_conversation")
     if not isinstance(nodes, list):
         raise ParseError("Snapshot has no linear_conversation", findings)
