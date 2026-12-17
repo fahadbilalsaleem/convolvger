@@ -95,6 +95,19 @@ def test_widgets_show_their_alternatives_and_all_cited_pages() -> None:
     assert archived["provider_metadata"]["content_references"] == refs
 
 
+def test_missing_citation_target_is_reported_and_kept() -> None:
+    marker = "\ue200cite\ue202turn1view0\ue201"
+    ref = reference(marker, marker, "grouped_webpages", items=[])
+    answer = node(
+        author={"role": "assistant"},
+        content={"content_type": "text", "parts": [marker]},
+        metadata={"content_references": [ref]},
+    )
+    result = parse(snapshot({"linear_conversation": [answer]}))
+    assert marker in render_markdown(result.conversation)
+    assert any(f.code == "unmodelled_content_type" for f in result.findings)
+
+
 def test_only_the_referenced_widget_in_assistant_prose_changes() -> None:
     marker = '\ue200entity\ue202["company","Acme","tools"]\ue201'
     literal = f"`{marker}`\n\n~~~\n{marker}\n~~~"

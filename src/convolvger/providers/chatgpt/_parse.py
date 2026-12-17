@@ -13,9 +13,9 @@ from convolvger.core.models import (
 )
 from convolvger.core.results import ParseError, ParseResult
 from convolvger.core.source import RawSource
+from convolvger.providers.chatgpt import _widgets
 from convolvger.providers.chatgpt._content import to_blocks
 from convolvger.providers.chatgpt._turbostream import decode_html
-from convolvger.providers.chatgpt._widgets import expand_widgets
 
 PROVIDER = "chatgpt"
 PASSTHROUGH_KEYS = ("channel", "end_turn")
@@ -125,7 +125,7 @@ def _message(node: dict[str, Any], findings: list[Finding]) -> Message | None:
         and len(content) == 1
         and isinstance(content[0], TextBlock)
     ):
-        text, citations = expand_widgets(content[0].text, references)
+        text, citations = _widgets.expand_widgets(content[0].text, references, findings)
         if text != content[0].text:
             passthrough["content"] = raw["content"]
             content = [TextBlock(text=text)] if text else []

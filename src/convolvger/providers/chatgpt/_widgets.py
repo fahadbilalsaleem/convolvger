@@ -4,6 +4,7 @@ import re
 from typing import Any
 
 from convolvger.core.citations import Sources, code_spans
+from convolvger.core.findings import Finding, finding
 from convolvger.core.models import Citation
 
 WIDGET = re.compile(
@@ -23,12 +24,14 @@ def _pages(items: Any) -> dict[str, str | None]:
     for item in _objects(items):
         for page in [item, *_objects(item.get("supporting_websites"))]:
             url, title = page.get("url"), page.get("title")
-            if isinstance(url, str) and url.strip():
+            if isinstance(url, str) and url.startswith(("https://", "http://")):
                 pages[url] = title if isinstance(title, str) else None
     return pages
 
 
-def expand_widgets(text: str, references: list[Any]) -> tuple[str, list[Citation]]:
+def expand_widgets(
+    text: str, references: list[Any], findings: list[Finding]
+) -> tuple[str, list[Citation]]:
     """Replace only the exact occurrence ChatGPT annotated, outside code."""
     if "\ue200" not in text:
         return text, []
@@ -66,6 +69,11 @@ def expand_widgets(text: str, references: list[Any]) -> tuple[str, list[Citation
         elif kind not in ("entity", "image_group", "url") or kind != match[1]:
             return marker
         alt = ref.get("alt")
-        return alt if isinstance(alt, str) and alt.strip() else marker
+        if isinstance(alt, str) and alt.strip():
+            return alt
+        findings.append(
+            finding("unmodelled_content_type", f"unresolved ChatGPT {kind} widget")
+        )
+        return marker
 
     return WIDGET.sub(replace, text), sources.citations
