@@ -59,12 +59,12 @@ def fetch(url: str, *, client: httpx.Client | None = None) -> RawSource:
                 active, "GET", url, too_large=FetchError, share_url=url
             )
             # A successful share page can contain only a social preview.
-            share = re.fullmatch(r"/share/([a-zA-Z0-9_-]+)/?", urlsplit(url).path)
+            share = re.fullmatch(r"/+share/+([a-zA-Z0-9_-]+)/*", urlsplit(url).path)
             if (
                 share
                 and response.status_code == 200
                 and body.lstrip().startswith("<")
-                and "streamController.enqueue(" not in body
+                and "linear_conversation" not in body
             ):
                 response, body = _http.read(
                     active,

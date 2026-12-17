@@ -60,14 +60,28 @@ def test_url_is_recorded_without_normalisation() -> None:
     assert source.url == messy
 
 
-def test_preview_fetches_conversation_and_keeps_the_supplied_url() -> None:
-    link = "https://chat.openai.com/share/demo-123/?utm_source=x#top"
+@pytest.mark.parametrize(
+    ("link", "page"),
+    [
+        (
+            "https://chat.openai.com/share/demo-123/?utm_source=x#top",
+            "<title>Preview</title>",
+        ),
+        (
+            "https://chatgpt.com/share//demo-123",
+            '<script>streamController.enqueue("[]")</script>',
+        ),
+    ],
+)
+def test_preview_fetches_conversation_and_keeps_the_supplied_url(
+    link: str, page: str
+) -> None:
     requests: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         requests.append(str(request.url))
         if len(requests) == 1:
-            return httpx.Response(200, html="<title>Check out this chat</title>")
+            return httpx.Response(200, html=page)
         return httpx.Response(
             200,
             json={
@@ -101,7 +115,7 @@ def test_page_with_embedded_data_needs_only_one_request() -> None:
         nonlocal calls
         calls += 1
         return httpx.Response(
-            200, html='<script>streamController.enqueue("[]")</script>'
+            200, html='<script>streamController.enqueue("linear_conversation")</script>'
         )
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:

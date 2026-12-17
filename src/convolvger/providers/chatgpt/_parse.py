@@ -3,13 +3,12 @@
 from datetime import UTC, datetime
 from typing import Any
 
-from convolvger.core import jsonload
 from convolvger.core.findings import Finding, finding
 from convolvger.core.models import Conversation, Message, MessageRole
 from convolvger.core.results import ParseError, ParseResult
 from convolvger.core.source import RawSource
 from convolvger.providers.chatgpt._content import to_blocks
-from convolvger.providers.chatgpt._turbostream import decode_html
+from convolvger.providers.chatgpt._turbostream import decode_html, load_json
 
 PROVIDER = "chatgpt"
 PASSTHROUGH_KEYS = ("channel", "end_turn")
@@ -90,6 +89,9 @@ def _message(node: dict[str, Any], findings: list[Finding]) -> Message | None:
     if not isinstance(raw, dict):
         return None
 
+    for field in ("author", "metadata", "content"):
+        if raw.get(field) is not None and not isinstance(raw[field], dict):
+            raise ParseError(f"Invalid ChatGPT message {field}", findings)
     author = raw.get("author") or {}
     metadata = raw.get("metadata") or {}
     content = to_blocks(raw.get("content"), findings)
@@ -126,7 +128,7 @@ def parse(source: RawSource) -> ParseResult:
     findings: list[Finding] = []
     if source.content.lstrip().startswith("{"):
         try:
-            payload = jsonload.loads(source.content)
+            payload = load_json(source.content, findings)
         except ValueError as exc:
             raise ParseError(f"Invalid ChatGPT share JSON: {exc}") from exc
     else:

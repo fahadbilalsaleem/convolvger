@@ -19,6 +19,20 @@ def test_bad_share_json_raises_parse_error(body: str) -> None:
         parse(RawSource(url=URL, content=body))
 
 
+def test_malformed_json_message_is_not_silently_skipped() -> None:
+    body = '{"linear_conversation":[{"message":{"content":"bad"}}]}'
+    with pytest.raises(ParseError, match="message"):
+        parse(RawSource(url=URL, content=body))
+
+
+def test_share_json_handles_nonstandard_numbers_like_embedded_data() -> None:
+    body = '{"create_time":NaN,"linear_conversation":[{"message":{"end_turn":NaN}}]}'
+    result = parse(RawSource(url=URL, content=body))
+    assert result.conversation.created_at is None
+    assert "end_turn" not in result.conversation.messages[0].provider_metadata
+    assert [f.code for f in result.findings].count("non_standard_json_constant") == 1
+
+
 def snapshot(payload: dict[str, Any]) -> RawSource:
     """Wrap a share payload in the minimal turbo-stream HTML envelope."""
     flat = [
