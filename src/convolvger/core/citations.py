@@ -31,10 +31,14 @@ from dataclasses import dataclass, field
 
 from convolvger.core.models import Citation
 
+# Match the quote prefix and a closing fence at least as long as the opener.
 FENCE = re.compile(
-    r"^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?(?:^[ \t]*\1[ \t]*$|\Z)", re.M | re.S
+    r"^[ \t]*((?:>[ \t]*)*)(([`~])\3{2,}+)[^\n]*\n"
+    r".*?(?:^[ \t]*\1\2\3*[ \t]*$|\Z)",
+    re.M | re.S,
 )
-INLINE = re.compile(r"(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\1(?!`)", re.S)
+INDENTED = re.compile(r"(?:\A|(?<=\n\n))(?:(?: {4}|\t)[^\n]*(?:\n|$))+")
+INLINE = re.compile(r"(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\1(?!`)", re.S)
 """An inline code span, which as in CommonMark may wrap a line but never
 crosses a blank one. Without that limit, one stray backtick in prose pairs
 with a backtick paragraphs later and hides every citation between them."""
@@ -72,8 +76,10 @@ def _within(position: int, intervals: list[tuple[int, int]], lows: list[int]) ->
 
 
 def code_spans(text: str) -> list[tuple[int, int]]:
-    """Return the start and end of every fenced block and inline code span."""
+    """Return the start and end of code blocks and inline code spans."""
     spans = [match.span() for match in FENCE.finditer(text)]
+    spans.extend(match.span() for match in INDENTED.finditer(text))
+    spans = _merged(spans)
     fences = list(spans)
     lows = [low for low, _ in fences]
     for match in INLINE.finditer(text):
