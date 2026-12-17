@@ -223,14 +223,11 @@ in full in the JSON.
 - **Reasoning** that a provider shows beside an answer (ChatGPT, Kimi, Qwen)
   appears as a labelled quote, apart from the answer, so the two are never
   mistaken for each other.
-- **Citations** from Grok, DeepSeek, Kimi, Qwen and Perplexity appear in the
-  text as `[1]`, `[2]`, numbered in the order the answer first cites each
-  source, and a **Sources** list under the answer links each one by its title.
-  Only cited sources are listed: in the real shares measured, about a third of
-  the search results an answer carried were cited. A citation that points at
-  nothing is left as written and reported, and nothing inside code is ever
-  taken for a citation. ChatGPT, Claude and Gemini citations are kept in the
-  JSON but not yet listed.
+- **Citations** appear in a **Sources** list under the answer when Convolvger
+  can match them to links. Sources are numbered in order of first citation.
+  Inline markers such as `[1]` appear where the provider marks the text.
+  A search result alone is not a citation. In the shares measured, only
+  about a third of the results were cited.
 - **Content this version does not model** is flagged, not dropped. Where such
   a block carries a title and a link, the document shows them; nothing is
   fetched to do so.
@@ -258,8 +255,10 @@ decoded locally. Its thoughts and reasoning recaps are shown as reasoning.
 **Gemini.** The page is an application shell that loads its conversation
 separately; Convolvger asks for that data. The third link form,
 `share.gemini.google`, is a shortener whose token is not the conversation's
-id, so it costs one extra request to resolve. Citations and the searches the
-model ran are kept in the JSON. A deleted or unknown share answers with an
+id, so it costs one extra request to resolve. The answer is left as served
+and the sources its text spans cite are listed under it. Links to different
+passages on the same page stay distinct. The JSON keeps the citation data
+and the searches the model ran. A deleted or unknown share answers with an
 empty success rather than an error, and is reported as missing.
 
 **Grok.** Each citation marker becomes a number, and the page it links to is
